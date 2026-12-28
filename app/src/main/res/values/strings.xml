@@ -111,6 +111,10 @@
     <string name="setting_buzz_on_add_description">The phone gives a short buzz as something is added from the add bar. A scanned barcode buzzes whether this is on or not. Felt even with touch vibration off, at the phone’s media vibration strength.</string>
     <string name="setting_buzz_on_tick">Buzz when ticking</string>
     <string name="setting_buzz_on_tick_description">The phone gives a short buzz as an entry is ticked, and a lighter one as it is unticked, so you can feel it took without looking. Felt even with touch vibration off, at the phone’s media vibration strength.</string>
+    <string name="setting_stop_after_tick">Camera off after a scan to tick</string>
+    <string name="setting_stop_after_tick_description">In Tick mode, one scan turns the camera off, so it reads nothing else on the way to the next item. A new barcode turns it off once named.</string>
+    <string name="setting_stop_after_add">Camera off after a scan to add</string>
+    <string name="setting_stop_after_add_description">The same in Add mode. Leave this off to scan several empties one after another.</string>
 
     <!-- Routing method and lab -->
     <string name="routing">Routing</string>

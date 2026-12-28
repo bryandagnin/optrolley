@@ -162,8 +162,10 @@ tapped.
   buzz for each. The entry a scan adds or ticks is brought into view and
   marked for a moment, and the last scan is shown above the add bar with
   undo. The camera stays on until the user turns it off, finishes the trip
-  or leaves the app.
+  or leaves the app, or until a scan has done its work if they have asked
+  for that in Settings (F14).
 - **A code seen for the first time adds nothing until the user names it.**
+  Until it is named or declined, nothing else is read.
   Naming offers the same suggestions as typing, with the list's own entries
   first. The name given links the code to that item.
 - **A linked code adds its item exactly as typing its name would**, reusing
@@ -230,6 +232,12 @@ taken without looking. A scan buzzes as it is read whatever they say (F12).
 Every buzz is felt even with the phone's touch vibration off (D22). They
 belong to the phone, like look-ups: not part of the list, not recorded, not
 exported.
+
+And two that turn the camera off once a scan has done its work, one for
+scans to tick and one for scans to add, each off until turned on. On the way
+from one item to the next in a shop there are many codes to read by
+accident; empties at home are scanned one after another. What the scan did
+stays on screen with its undo.
 
 ## 15. Store detection (F10) — later
 

@@ -66,6 +66,13 @@ data class UiState(
 /** Which actions the phone buzzes for (F14). A scan buzzes regardless, as it is read (F12). */
 data class Buzzes(val onAdd: Boolean = false, val onTick: Boolean = false)
 
+/**
+ * Whether the camera goes off once a scan has done its work (F14), for each
+ * thing a scan can do: between two items in a shop there are many codes to
+ * read by accident, while empties at home are scanned one after another.
+ */
+data class ScanStops(val afterAdd: Boolean = false, val afterTick: Boolean = false)
+
 /** Something to be felt as it is done (D22). A scan buzzes as it is read; the rest only when the user turns them on. */
 enum class Buzz { SCANNED, ADDED, TICKED, UNTICKED }
 
@@ -127,6 +134,9 @@ class AppViewModel(
     private val _buzzes = MutableStateFlow(Buzzes())
     val buzzes: StateFlow<Buzzes> = _buzzes.asStateFlow()
 
+    private val _scanStops = MutableStateFlow(ScanStops())
+    val scanStops: StateFlow<ScanStops> = _scanStops.asStateFlow()
+
     // Sent as the action is made, before it is kept, so it is felt with the tap. One missed loses nothing.
     private val _buzz = MutableSharedFlow<Buzz>(extraBufferCapacity = 4, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     val buzz: SharedFlow<Buzz> = _buzz.asSharedFlow()
@@ -136,6 +146,8 @@ class AppViewModel(
             val saved = Buzzes(onAdd = deviceOptions.isOn(DeviceOptions.BUZZ_ON_ADD), onTick = deviceOptions.isOn(DeviceOptions.BUZZ_ON_TICK))
             // Unless the user has changed one meanwhile.
             _buzzes.compareAndSet(Buzzes(), saved)
+            val stops = ScanStops(afterAdd = deviceOptions.isOn(DeviceOptions.STOP_AFTER_ADD), afterTick = deviceOptions.isOn(DeviceOptions.STOP_AFTER_TICK))
+            _scanStops.compareAndSet(ScanStops(), stops)
         }
         serially {
             try {
@@ -267,6 +279,16 @@ class AppViewModel(
         viewModelScope.launch(io) { deviceOptions.set(name, on) }
     }
 
+    /** Turning the camera off after a scan, to add or to tick: device settings likewise. */
+    fun setStopAfterAdd(on: Boolean) = setScanStop(DeviceOptions.STOP_AFTER_ADD, on) { it.copy(afterAdd = on) }
+
+    fun setStopAfterTick(on: Boolean) = setScanStop(DeviceOptions.STOP_AFTER_TICK, on) { it.copy(afterTick = on) }
+
+    private fun setScanStop(name: String, on: Boolean, change: (ScanStops) -> ScanStops) {
+        _scanStops.update(change)
+        viewModelScope.launch(io) { deviceOptions.set(name, on) }
+    }
+
     // --- Scanning (F12) ---
 
     /**
@@ -283,10 +305,11 @@ class AppViewModel(
     fun scanned(code: Barcode, tick: Boolean = false) {
         var handled = false
         act { state ->
+            // One code is named at a time; another read meanwhile, known or not, is let go.
+            if (_ui.value.naming != null) return@act emptyList()
             val name = state.nameFor(code)
             if (name == null) {
-                // One code is named at a time; another read meanwhile is let go.
-                _ui.update { if (it.naming == null) it.copy(naming = code) else it }
+                _ui.update { it.copy(naming = code) }
                 return@act emptyList()
             }
             handled = true

@@ -39,6 +39,7 @@ import dev.optrolley.autoroute.R
 fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
     val library by vm.library.collectAsStateWithLifecycle()
     val buzzes by vm.buzzes.collectAsStateWithLifecycle()
+    val stops by vm.scanStops.collectAsStateWithLifecycle()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -75,6 +76,22 @@ fun SettingsScreen(vm: AppViewModel, onBack: () -> Unit) {
                 on = buzzes.onTick,
                 onChange = vm::setBuzzOnTick,
                 tag = Tags.SETTING_BUZZ_ON_TICK,
+            )
+            HorizontalDivider()
+            Option(
+                name = stringResource(R.string.setting_stop_after_tick),
+                description = stringResource(R.string.setting_stop_after_tick_description),
+                on = stops.afterTick,
+                onChange = vm::setStopAfterTick,
+                tag = Tags.SETTING_STOP_AFTER_TICK,
+            )
+            HorizontalDivider()
+            Option(
+                name = stringResource(R.string.setting_stop_after_add),
+                description = stringResource(R.string.setting_stop_after_add_description),
+                on = stops.afterAdd,
+                onChange = vm::setStopAfterAdd,
+                tag = Tags.SETTING_STOP_AFTER_ADD,
             )
             HorizontalDivider()
         }

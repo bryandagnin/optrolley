@@ -34,5 +34,7 @@ class DeviceOptions(private val dir: File?) {
     companion object {
         const val BUZZ_ON_ADD = "buzz-on-add"
         const val BUZZ_ON_TICK = "buzz-on-tick"
+        const val STOP_AFTER_ADD = "stop-after-scan-to-add"
+        const val STOP_AFTER_TICK = "stop-after-scan-to-tick"
     }
 }

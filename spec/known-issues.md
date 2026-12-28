@@ -98,6 +98,12 @@ or a glove, and whether an untick's feels different from a tick's.
 Picking a store puts the switch on Tick, and Done lets the store go and
 puts it back on Add (tier 4 §7.1). Tested off the device only.
 
+### K14. The camera going off after a scan
+
+The two options in Settings (F14) are tested off the device only. Not yet
+felt: whether starting the camera again for each item costs more than the
+stray codes it avoids.
+
 ## Not judged by any oracle
 
 These are behaviours the code has and the tests written from tier 3 do not

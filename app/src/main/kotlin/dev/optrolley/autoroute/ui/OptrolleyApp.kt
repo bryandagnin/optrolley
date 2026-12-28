@@ -84,25 +84,44 @@ fun OptrolleyApp(vm: AppViewModel, scanner: Scanner? = null) {
         tick = state?.trip != null || (picked != null && picked == state?.selected?.value)
         scanning = true
     }
+    // A scan that turned the camera off still shows what it did, with its undo.
+    var stoppedByScan by rememberSaveable { mutableStateOf(false) }
+    val stops by vm.scanStops.collectAsStateWithLifecycle()
+    var scansSeen by remember { mutableStateOf(ui.scans.size) }
+    // Counted, not told by the last one's id: relinking replaces a scan, and is not one.
+    LaunchedEffect(ui.scans.size) {
+        if (scanning && ui.scans.size > scansSeen && (if (tick) stops.afterTick else stops.afterAdd)) {
+            scanning = false
+            stoppedByScan = true
+        }
+        scansSeen = ui.scans.size
+    }
     val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) startScanning() else vm.cameraRefused()
     }
     val onScan: (() -> Unit)? = scanner?.let {
         {
             when {
-                scanning -> scanning = false
+                scanning -> {
+                    scanning = false
+                    stoppedByScan = false
+                }
                 cameraGranted() -> startScanning()
                 else -> cameraPermission.launch(Manifest.permission.CAMERA)
             }
         }
     }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { scanning = false }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        scanning = false
+        stoppedByScan = false
+    }
     val trip = ui.state?.trip
     var lastTrip by remember { mutableStateOf(trip) }
     LaunchedEffect(trip != null) {
         val ended = lastTrip
         if (ended != null && trip == null) {
             scanning = false
+            stoppedByScan = false
             // Picking another store also ends the trip, and that pick stands.
             if (picked == ended.store?.value) picked = null
         }
@@ -161,6 +180,7 @@ fun OptrolleyApp(vm: AppViewModel, scanner: Scanner? = null) {
                         tick = tick,
                         onTick = { tick = it },
                         scans = ui.scans,
+                        showLastScan = scanning || stoppedByScan,
                         naming = ui.naming,
                         confidence = ui.confidence,
                     )

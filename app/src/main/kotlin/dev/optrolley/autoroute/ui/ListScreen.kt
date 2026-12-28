@@ -122,6 +122,7 @@ fun ListScreen(
     tick: Boolean = false,
     onTick: (Boolean) -> Unit = {},
     scans: List<ScanEvent> = emptyList(),
+    showLastScan: Boolean = false,
     naming: Barcode? = null,
     confidence: Map<ItemKey, Confidence> = emptyMap(),
 ) {
@@ -183,7 +184,7 @@ fun ListScreen(
                 vm = vm,
                 onScan = onScan,
                 scanning = scanner != null,
-                lastScan = lastScan,
+                lastScan = lastScan.takeIf { showLastScan },
                 tick = tick,
                 onTick = onTick,
                 onChange = { changing = it },
@@ -665,8 +666,8 @@ private fun BottomArea(
     Surface(tonalElevation = 3.dp, shadowElevation = 3.dp) {
         Row(Modifier.windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars)).padding(8.dp), verticalAlignment = Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
+                lastScan?.let { LastScan(it, state, vm, onChange = { onChange(it) }) }
                 if (scanning) {
-                    lastScan?.let { LastScan(it, state, vm, onChange = { onChange(it) }) }
                     ScanModeSwitch(tick, onTick, Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp))
                 }
                 if (suggestions.isNotEmpty()) {

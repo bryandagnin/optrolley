@@ -366,6 +366,14 @@ one-handed (T2).
   buzz per accepted scan, made as an add's or a tick's is (§7.3, D22). A code
   is accepted again only after it has been out
   of view for 1.5 s, so one held under the camera adds once.
+- **Or one at a time** (F14). With the mode's option on, a scan that has been
+  acted on turns the camera off: a known code at once, a new one when it is
+  named. Declining to name one leaves the camera on, since the code was
+  most likely the wrong one. The line for the last scan stays after the
+  camera goes, until it is turned off by hand or the trip or the app ends.
+- **One name at a time.** While a code waits for its name no frame is
+  decoded, and the view model lets go of any code, known or not, that was
+  read before the sheet came up.
 - **Aimed, not glimpsed.** The viewfinder is square, and the camera is
   given that square as one crop for the picture and for decoding, so what
   is shown is what can be read. Of it only the middle is read, a square 0.7
@@ -483,6 +491,8 @@ suggests.
   tap: `add` when it makes an `Added`, not for a name already on the list;
   `setTicked` for a tick or an untick. Scans make their actions elsewhere and
   buzz at the viewfinder already, so they never buzz twice.
+- **Turning the camera off after a scan** (F14) is two more of the same,
+  one for each side of the switch (§7.1).
 - **How a buzz is made** (D22). Through the `Vibrator` service, with
   `VIBRATE` (O23), not `performHapticFeedback`: that is touch feedback,
   which Android drops while the phone's touch vibration is off, and since

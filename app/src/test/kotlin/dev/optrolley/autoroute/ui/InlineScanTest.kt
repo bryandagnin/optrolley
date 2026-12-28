@@ -286,6 +286,97 @@ class InlineScanTest {
         assertTrue(ticked(AppFixture.MILK))
     }
 
+    // --- One scan at a time ---
+
+    @Test
+    fun `a known code read while a new one waits for its name does nothing`() {
+        launch(midTrip)
+        openScanner()
+        // Both read before the screen has caught up with the first.
+        compose.runOnIdle {
+            scanner.scan(Barcode("036000291452"))
+            scanner.scan(sugarA)
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag(Tags.NAMING_FIELD).assertIsDisplayed()
+        assertFalse(ticked(AppFixture.BREAD))
+        assertTrue(vm.ui.value.scans.isEmpty())
+    }
+
+    @Test
+    fun `with neither option on the camera stays on after a scan`() {
+        launch(midTrip)
+        openScanner()
+        scan(sugarA)
+        compose.onNodeWithTag(Tags.SCAN_MINIMAP).assertIsDisplayed()
+    }
+
+    @Test
+    fun `a scan to tick turns the camera off if asked to, leaving what it did and its undo`() {
+        launch(midTrip)
+        vm.setStopAfterTick(true)
+        openScanner()
+        scan(sugarA)
+        compose.onNodeWithTag(Tags.SCAN_MINIMAP).assertDoesNotExist()
+        assertTrue(ticked(AppFixture.BREAD))
+        val event = vm.ui.value.scans.single()
+        compose.onNodeWithTag(Tags.scanEvent(event.id)).assertTextContains("Bread ticked", substring = true)
+        compose.onNodeWithTag(Tags.scanUndo(event.id)).performClick()
+        compose.waitForIdle()
+        assertFalse(ticked(AppFixture.BREAD))
+
+        openScanner()
+        scan(sugarB)
+        compose.onNodeWithTag(Tags.SCAN_MINIMAP).assertDoesNotExist()
+        assertTrue(ticked(ItemKey("sugar")), "a second start reads a second code")
+    }
+
+    @Test
+    fun `each option speaks only for its own mode`() {
+        launch(midTrip)
+        vm.setStopAfterTick(true)
+        openScanner()
+        compose.onNodeWithTag(Tags.SCAN_MODE_ADD).performClick()
+        scan(sugarB)
+        compose.onNodeWithTag(Tags.SCAN_MINIMAP).assertIsDisplayed()
+
+        vm.setStopAfterTick(false)
+        vm.setStopAfterAdd(true)
+        scan(sugarA)
+        compose.onNodeWithTag(Tags.SCAN_MINIMAP).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a new code keeps the camera until it is named, and declining to name it keeps it on`() {
+        launch(midTrip)
+        vm.setStopAfterTick(true)
+        openScanner()
+        val new = Barcode("036000291452")
+        scan(new)
+        compose.onNodeWithTag(Tags.NAMING_CANCEL).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag(Tags.SCAN_MINIMAP).assertIsDisplayed()
+        assertTrue(scanner.active)
+
+        scan(new)
+        compose.onNodeWithTag(Tags.namingSuggestion(AppFixture.MILK)).performClick()
+        compose.waitForIdle()
+        assertTrue(ticked(AppFixture.MILK))
+        compose.onNodeWithTag(Tags.SCAN_MINIMAP).assertDoesNotExist()
+    }
+
+    @Test
+    fun `what the last scan did goes when the trip does`() {
+        launch(midTrip)
+        vm.setStopAfterTick(true)
+        openScanner()
+        scan(sugarA)
+        val event = vm.ui.value.scans.single()
+        compose.onNodeWithTag(Tags.FINISH_TRIP).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag(Tags.scanEvent(event.id)).assertDoesNotExist()
+    }
+
     // --- The mode follows the shop: tick from picking a store, add once done ---
 
     private fun pick(option: String) {
