@@ -232,7 +232,7 @@ class AppOraclesTest {
         compose.onNodeWithTag(Tags.tick(BREAD)).performClick()
         compose.onNodeWithTag(Tags.FINISH_TRIP).performClick()
         compose.waitForIdle()
-        compose.onNodeWithTag(Tags.STORE_PICKER).assertTextContains("Tesco Extra", substring = true)
+        compose.onNodeWithTag(Tags.STORE_PICKER).assertTextContains("No store", substring = true)
     }
 
     // --- O39: nothing is demanded ---

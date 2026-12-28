@@ -74,24 +74,39 @@ fun OptrolleyApp(vm: AppViewModel, scanner: Scanner? = null) {
     // The corner viewfinder is on only while asked for (D17): off again when
     // the trip is finished or the app leaves the screen, which releases the camera.
     var scanning by rememberSaveable { mutableStateOf(false) }
+    var tick by rememberSaveable { mutableStateOf(false) }
+    // The store picked for a trip not yet ended. The selected store alone does
+    // not say a trip is meant: one that idles out leaves it selected, and
+    // empties scanned at home must not tick (tier 4 §7.1).
+    var picked by rememberSaveable { mutableStateOf<String?>(null) }
+    fun startScanning() {
+        val state = ui.state
+        tick = state?.trip != null || (picked != null && picked == state?.selected?.value)
+        scanning = true
+    }
     val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) scanning = true else vm.cameraRefused()
+        if (granted) startScanning() else vm.cameraRefused()
     }
     val onScan: (() -> Unit)? = scanner?.let {
         {
             when {
                 scanning -> scanning = false
-                cameraGranted() -> scanning = true
+                cameraGranted() -> startScanning()
                 else -> cameraPermission.launch(Manifest.permission.CAMERA)
             }
         }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { scanning = false }
-    val inTrip = ui.state?.trip != null
-    var wasInTrip by remember { mutableStateOf(inTrip) }
-    LaunchedEffect(inTrip) {
-        if (wasInTrip && !inTrip) scanning = false
-        wasInTrip = inTrip
+    val trip = ui.state?.trip
+    var lastTrip by remember { mutableStateOf(trip) }
+    LaunchedEffect(trip != null) {
+        val ended = lastTrip
+        if (ended != null && trip == null) {
+            scanning = false
+            // Picking another store also ends the trip, and that pick stands.
+            if (picked == ended.store?.value) picked = null
+        }
+        lastTrip = trip
     }
 
     // Felt whatever the phone says of touch vibration (D22).
@@ -133,11 +148,18 @@ fun OptrolleyApp(vm: AppViewModel, scanner: Scanner? = null) {
                         focus = ui.focus,
                         snackbar = snackbar,
                         vm = vm,
+                        onSelect = {
+                            vm.select(it)
+                            picked = it?.value
+                            tick = it != null
+                        },
                         onOpen = { screen = it },
                         onExport = { exporter.launch("optrolley-${LocalDate.now()}.json") },
                         onImport = { importer.launch(arrayOf("application/json", "text/*", "application/octet-stream")) },
                         onScan = onScan,
                         scanner = scanner?.takeIf { scanning },
+                        tick = tick,
+                        onTick = { tick = it },
                         scans = ui.scans,
                         naming = ui.naming,
                         confidence = ui.confidence,

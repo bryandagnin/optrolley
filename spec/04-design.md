@@ -1,7 +1,7 @@
 # Tier 4 — Low-Level Design and Implementation Plan
 
 **Date:** 2026-10-09
-**Last updated:** 2026-11-23
+**Last updated:** 2026-12-29
 
 ---
 
@@ -350,9 +350,13 @@ never over an entry (O3), with an Add / Tick switch and a line above the add
 field for the last scan, with Undo and Change. The entry a scan adds or
 ticks is scrolled into view and its row flashes. The camera stays on until
 turned off, the trip is finished, or the app goes to the background; then
-the viewfinder goes and the camera is released. The switch starts on Tick
-while a trip is in progress and on Add otherwise; not on whether a store is selected, since the
-selection outlives the trip and empties scanned at home must never tick.
+the viewfinder goes and the camera is released. The switch goes to Tick when
+a store is picked, with the camera on or off, and starts on Tick from then
+until that trip ends, or while any trip is in progress; it is on Add
+otherwise. It does not follow the selected store alone: a trip that idles out
+leaves its store selected, and empties scanned at home must never tick.
+**Done** records `TripEnded` and then `Selected(none)`, so the trip is on
+record at its store before the store is let go.
 The switch is not recorded: what it leads to is an ordinary `Added` or
 `Ticked`, which carries the `code` read as `Added` does. Ticking by scan is
 offered, never needed: a tap is quicker for most, and the list is still read

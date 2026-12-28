@@ -80,6 +80,30 @@ class AppViewModelTest {
     }
 
     @Test
+    fun `finishing a trip ends it, then selects no store`() {
+        val vm = start()
+        vm.setTicked(AppFixture.MILK, true)
+        vm.finishTrip()
+        idle()
+        assertEquals(
+            listOf(Observation.TripEnded(clock.now, EndReason.USER), Observation.Selected(clock.now, null)),
+            onDisk().takeLast(2),
+        )
+        assertEquals(null, vm.ui.value.state!!.selected)
+        assertEquals(2, vm.ui.value.state!!.trips[AppFixture.TESCO]!!.size, "the trip is on record at the store it was walked in")
+    }
+
+    @Test
+    fun `finishing with no store selected records only the end`() {
+        val vm = start()
+        vm.select(null)
+        vm.setTicked(AppFixture.MILK, true)
+        vm.finishTrip()
+        idle()
+        assertIs<Observation.TripEnded>(onDisk().last())
+    }
+
+    @Test
     fun `adding a name already on the list records nothing`() {
         val vm = start()
         val before = onDisk()

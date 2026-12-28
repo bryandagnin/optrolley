@@ -93,6 +93,11 @@ off `[owner, 2026-11-23]`. Not yet felt there: ticking and unticking on a
 shop run, whether a tick's buzz is strong enough to notice through a hand
 or a glove, and whether an untick's feels different from a tick's.
 
+### K13. The scanner's switch following the shop
+
+Picking a store puts the switch on Tick, and Done lets the store go and
+puts it back on Add (tier 4 §7.1). Tested off the device only.
+
 ## Not judged by any oracle
 
 These are behaviours the code has and the tests written from tier 3 do not

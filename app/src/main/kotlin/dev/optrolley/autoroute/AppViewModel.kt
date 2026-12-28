@@ -412,8 +412,11 @@ class AppViewModel(
         if (state.selected == store) emptyList() else listOf(Observation.Selected(clock(), store))
     }
 
+    /** Done in the shop is done with the shop: the next list is written at none (F3). */
     fun finishTrip() = act { state ->
-        if (state.trip == null) emptyList() else listOf(Observation.TripEnded(clock(), EndReason.USER))
+        if (state.trip == null) return@act emptyList()
+        val now = clock()
+        listOfNotNull(Observation.TripEnded(now, EndReason.USER), state.selected?.let { Observation.Selected(now, null) })
     }
 
     fun createStore(name: String, chain: ChainChoice) = act {

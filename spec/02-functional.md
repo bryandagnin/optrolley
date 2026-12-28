@@ -1,7 +1,7 @@
 # Tier 2 — High-Level Functional Specification
 
 **Date:** 2026-10-09
-**Last updated:** 2026-11-23
+**Last updated:** 2026-12-29
 
 ---
 
@@ -58,6 +58,9 @@ as the user sees it. How it does it belongs to tier 4.
 ## 4. Selecting the store (F3)
 
 - The user picks the current store from their stores, or picks none.
+- Finishing a trip returns to none: the shop is behind them, and the list is
+  next added to at home. A trip that ends by being left idle keeps its store,
+  since nobody said the shop was done with.
 - With no store selected the app is a plain list (T3).
 - The selection is always visible while the list is.
 
@@ -173,8 +176,10 @@ tapped.
 - **Names are where substitutes live.** If any brand of sugar will do, every
   sugar's code is linked to "sugar"; a preferred brand goes in the entry's
   note. The app never decides that two items are alike.
-- **The scanner adds or ticks**, by a switch beside it that starts on
-  tick while a trip is in progress and on add otherwise. Ticking by scan is
+- **The scanner adds or ticks**, by a switch beside it. Picking a store
+  puts it on tick, since that is how a trip is set off on; it is back on add
+  once the trip ends or no store is picked. The user can switch it at any
+  time. Ticking by scan is
   ticking: the entry is marked as got, as a tap would mark it, and learning
   reads it the same way. An item scanned to tick that is not on the list is
   added and ticked, since it has just been picked up. A scan never unticks,

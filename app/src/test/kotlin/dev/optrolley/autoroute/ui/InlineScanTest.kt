@@ -24,6 +24,7 @@ import dev.optrolley.autoroute.scan.Scanner
 import dev.optrolley.core.Barcode
 import dev.optrolley.core.ItemKey
 import dev.optrolley.core.Observation
+import dev.optrolley.core.Rules
 import kotlinx.coroutines.Dispatchers
 import org.junit.Before
 import org.junit.Rule
@@ -69,6 +70,7 @@ class InlineScanTest {
     private val sugarA = Barcode("4006381333931")
     private val sugarB = Barcode("96385074")
     private val scanner = FakeScanner()
+    private val clock = AppFixture.Clock()
     private lateinit var vm: AppViewModel
 
     @Before
@@ -79,7 +81,6 @@ class InlineScanTest {
     private fun launch(history: List<Observation> = AppFixture.history, scanner: Scanner? = this.scanner) {
         val store = HistoryStore(File(tmp.root, "history.jsonl"))
         store.append(history)
-        val clock = AppFixture.Clock()
         vm = AppViewModel(store, clock::read, Dispatchers.Unconfined, Dispatchers.Unconfined)
         compose.setContent { OptrolleyTheme(dark = false) { OptrolleyApp(vm, scanner) } }
         compose.waitForIdle()
@@ -283,5 +284,84 @@ class InlineScanTest {
         compose.onNodeWithTag(Tags.namingSuggestion(AppFixture.MILK)).performClick()
         compose.waitForIdle()
         assertTrue(ticked(AppFixture.MILK))
+    }
+
+    // --- The mode follows the shop: tick from picking a store, add once done ---
+
+    private fun pick(option: String) {
+        compose.onNodeWithTag(Tags.STORE_PICKER).performClick()
+        compose.onNodeWithTag(option).performClick()
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun `a store picked before the camera comes on starts it on tick`() {
+        launch()
+        pick(Tags.storeOption(AppFixture.CORNER))
+        openScanner()
+        compose.onNodeWithTag(Tags.SCAN_MODE_TICK).assertIsSelected()
+    }
+
+    @Test
+    fun `picking a store switches a camera already on to tick, and picking none to add`() {
+        launch()
+        openScanner()
+        pick(Tags.storeOption(AppFixture.CORNER))
+        compose.onNodeWithTag(Tags.SCAN_MODE_TICK).assertIsSelected()
+        pick(Tags.STORE_OPTION_NONE)
+        compose.onNodeWithTag(Tags.SCAN_MODE_ADD).assertIsSelected()
+    }
+
+    @Test
+    fun `picking the store already selected is still setting off`() {
+        launch()
+        pick(Tags.storeOption(AppFixture.TESCO))
+        openScanner()
+        compose.onNodeWithTag(Tags.SCAN_MODE_TICK).assertIsSelected()
+    }
+
+    @Test
+    fun `the pick lasts while another screen is open`() {
+        launch()
+        pick(Tags.storeOption(AppFixture.CORNER))
+        compose.onNodeWithTag(Tags.OVERFLOW).performClick()
+        compose.onNodeWithTag(Tags.MENU_STORES).performClick()
+        compose.onNodeWithTag(Tags.BACK).performClick()
+        openScanner()
+        compose.onNodeWithTag(Tags.SCAN_MODE_TICK).assertIsSelected()
+    }
+
+    @Test
+    fun `done leaves no store selected and the camera back on add`() {
+        launch()
+        pick(Tags.storeOption(AppFixture.CORNER))
+        compose.onNodeWithTag(Tags.tick(AppFixture.MILK)).performClick()
+        compose.onNodeWithTag(Tags.FINISH_TRIP).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag(Tags.STORE_PICKER).assertTextContains("No store", substring = true)
+        openScanner()
+        compose.onNodeWithTag(Tags.SCAN_MODE_ADD).assertIsSelected()
+    }
+
+    @Test
+    fun `changing store mid-trip starts the camera on tick at the new one`() {
+        launch(midTrip)
+        pick(Tags.storeOption(AppFixture.CORNER))
+        openScanner()
+        compose.onNodeWithTag(Tags.SCAN_MODE_TICK).assertIsSelected()
+    }
+
+    @Test
+    fun `a trip that idles out leaves the camera on add, though its store stays selected`() {
+        launch()
+        pick(Tags.storeOption(AppFixture.CORNER))
+        compose.onNodeWithTag(Tags.tick(AppFixture.MILK)).performClick()
+        compose.waitForIdle()
+        clock.now += Rules.IDLE_TIMEOUT_MS + 1
+        vm.onResume()
+        compose.waitForIdle()
+        assertEquals(AppFixture.CORNER, vm.ui.value.state!!.selected)
+        openScanner()
+        compose.onNodeWithTag(Tags.SCAN_MODE_ADD).assertIsSelected()
     }
 }

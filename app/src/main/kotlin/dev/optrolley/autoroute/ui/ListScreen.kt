@@ -99,6 +99,7 @@ import dev.optrolley.core.Presentation
 import dev.optrolley.core.Scope
 import dev.optrolley.core.SectionKind
 import dev.optrolley.core.State
+import dev.optrolley.core.StoreId
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -110,12 +111,16 @@ fun ListScreen(
     focus: ItemKey?,
     snackbar: SnackbarHostState,
     vm: AppViewModel,
+    onSelect: (StoreId?) -> Unit,
     onOpen: (Screen) -> Unit,
     onExport: () -> Unit,
     onImport: () -> Unit,
     onScan: (() -> Unit)? = null,
     /** Set while the corner viewfinder is on (D17). */
     scanner: Scanner? = null,
+    /** What a scan does: tick, or only add. */
+    tick: Boolean = false,
+    onTick: (Boolean) -> Unit = {},
     scans: List<ScanEvent> = emptyList(),
     naming: Barcode? = null,
     confidence: Map<ItemKey, Confidence> = emptyMap(),
@@ -124,9 +129,6 @@ fun ListScreen(
     val scope = rememberCoroutineScope()
     var editing by remember { mutableStateOf<Entry?>(null) }
     var changing by remember { mutableStateOf<ScanEvent?>(null) }
-    // Tick while a trip is under way, add otherwise; chosen when the camera
-    // comes on, not by the selected store, which outlives the trip (tier 4 §7.1).
-    var tick by rememberSaveable(scanner != null) { mutableStateOf(state.trip != null) }
 
     // The entry a scan just added or ticked is brought into view and marked for a moment.
     val lastScan = scans.lastOrNull()
@@ -166,7 +168,7 @@ fun ListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { StorePicker(state, onSelect = vm::select, onManage = { onOpen(Screen.STORES) }) },
+                title = { StorePicker(state, onSelect = onSelect, onManage = { onOpen(Screen.STORES) }) },
                 actions = {
                     if (state.trip != null) {
                         TextButton(onClick = vm::finishTrip, modifier = Modifier.testTag(Tags.FINISH_TRIP)) { Text(stringResource(R.string.done)) }
@@ -183,7 +185,7 @@ fun ListScreen(
                 scanning = scanner != null,
                 lastScan = lastScan,
                 tick = tick,
-                onTick = { tick = it },
+                onTick = onTick,
                 onChange = { changing = it },
             ) {
                 scanner?.let { Minimap(it, paused = naming != null || changing != null, tick = tick, vm = vm) }
@@ -300,7 +302,7 @@ private fun entryKey(item: ItemKey) = "e:${item.value}"
 
 /** The selected store, always on screen (O40), and the way to change it. */
 @Composable
-private fun StorePicker(state: State, onSelect: (dev.optrolley.core.StoreId?) -> Unit, onManage: () -> Unit) {
+private fun StorePicker(state: State, onSelect: (StoreId?) -> Unit, onManage: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val selected = state.selected?.let { state.stores[it] }
     Box {
