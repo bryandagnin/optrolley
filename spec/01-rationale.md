@@ -1,7 +1,7 @@
 # Tier 1 — Rationale, Core Tenets, Steering
 
 **Date:** 2026-10-09
-**Last updated:** 2026-11-23
+**Last updated:** 2026-12-29
 
 ---
 
@@ -168,8 +168,9 @@ The list and the trips are never sent anywhere.
 | D19 | Every action is also written to a journal, as it was before trips were the record: to study how the app is really used during the field trial (§5), and for export. The app does not read it to run. It may be cut short or dropped once the trial has answered its questions. | accepted |
 | D20 | An item library, used at home: every item with the codes that mean it. There an item is renamed (D10) and a code is unlinked from its item, after which it is a code never seen. Each code shows its product's name and a small picture, looked up by its number when there is a connection and kept on the phone. A lookup sends the code and nothing else. Without one the library works the same and shows the number. | stated |
 | D21 | The trips kept are all of them. No trip is dropped for being old unless measurement on the phone shows it is needed; a rarely bought item is placed by old trips alone. | accepted |
-| D17 | Scanning happens inline on the list, with a small corner viewfinder the user turns on, not on a screen of its own. | stated |
+| D17 | Scanning happens inline on the list, with a small viewfinder, not on a screen of its own. | stated |
 | D22 | The app may vibrate the phone: for each scan, and for adding and ticking when the user turns those on. It buzzes whatever the phone's touch-vibration setting says, since a user may keep that off for the rest of the phone and still want to feel these. | stated |
+| D23 | A scan is one press of the thumb: the camera is on while a wide pad at the foot of the screen is held, and lifting does what was seen. It is not a mode to turn on and off, though a tap keeps it on for many scans. In the shop a code for something not on the list is taken for a stray and offered, not acted on. What scanning asks is asked in place, with no dialog. | stated |
 
 ## 5. Assumptions not yet tested
 

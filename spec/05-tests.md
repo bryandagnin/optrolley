@@ -65,7 +65,7 @@ assumption in tier 1 §5 does not hold. Diagnose before changing code.
 | O41–O45 | unit + property | A scan of a linked code against typing the name; links inserted anywhere move nothing; links survive rebuild and export. Also at the view model, scanning against typing over the same history. |
 | O46 | instrumented | With the camera refused, the scanner does not open and the list still works. |
 | O47 | unit | The export of a history with scans holds only the decoded codes. |
-| O48, O49 | unit + property | A scan to tick against a tap (and against typing then tapping, for an item not on the list), through to what the ended trip teaches; a second scan of a ticked item records nothing. Also at the view model. |
+| O48, O49 | unit + property | A scan to tick against a tap (and against typing then tapping, for an item not on the list, once said to be meant; before that nothing is recorded), through to what the ended trip teaches; a second scan of a ticked item records nothing. Also at the view model. |
 | O50–O54 | unit + property | Confidence against a reference written from tier 3 §I alone, edge cases at each threshold, the same run under two routers, stability within a trip, and the move scenario under every router. |
 
 **Tier 4's predicates** (not frozen) are tested beside the code: P1 and P4–P5

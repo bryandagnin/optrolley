@@ -104,6 +104,15 @@ The two options in Settings (F14) are tested off the device only. Not yet
 felt: whether starting the camera again for each item costs more than the
 stray codes it avoids.
 
+### K15. The thumb pad
+
+Holding, sliding off and tapping are tested off the device only, with a
+stand-in for the camera. Not yet seen on a phone: how long the camera takes
+to show a picture after the thumb goes down, which decides whether holding
+feels quick; whether 0.3 s tells a tap from a short hold; whether sliding up
+off the pad meets the system's own gestures; and whether a stray's lighter
+buzz is told apart from a scan's.
+
 ## Not judged by any oracle
 
 These are behaviours the code has and the tests written from tier 3 do not

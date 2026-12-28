@@ -1,5 +1,6 @@
 package dev.optrolley.autoroute.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -33,7 +34,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
@@ -64,6 +64,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -73,6 +74,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -115,8 +117,12 @@ fun ListScreen(
     onOpen: (Screen) -> Unit,
     onExport: () -> Unit,
     onImport: () -> Unit,
-    onScan: (() -> Unit)? = null,
-    /** Set while the corner viewfinder is on (D17). */
+    /** What the pad under the thumb does (D23); null where there is no camera. */
+    thumb: Thumb? = null,
+    /** Set while the pad is held. */
+    held: Held? = null,
+    onCode: (Barcode) -> Unit = {},
+    /** Set while the camera is on, held or kept on. */
     scanner: Scanner? = null,
     /** What a scan does: tick, or only add. */
     tick: Boolean = false,
@@ -146,7 +152,7 @@ fun ListScreen(
     }
 
     LaunchedEffect(lastScan?.id) {
-        flash = lastScan?.item ?: return@LaunchedEffect
+        flash = lastScan?.takeIf { !it.stray }?.item ?: return@LaunchedEffect
         delay(1_500)
         flash = null
     }
@@ -155,6 +161,41 @@ fun ListScreen(
     LaunchedEffect(flash, keys) {
         val index = flash?.let { keys.indexOf(entryKey(it)) } ?: -1
         if (index >= 0) listState.animateScrollToItem(index)
+    }
+    // While the pad is held, the row it would act on is shown the same way.
+    val seen = held?.takeIf { !it.off }?.code?.let { state.codes[it] }
+    LaunchedEffect(seen) {
+        val index = seen?.let { keys.indexOf(entryKey(it)) } ?: -1
+        if (index >= 0) listState.animateScrollToItem(index)
+    }
+
+    // A code waiting to be told what it is: a new one, or the last scan's when
+    // it was wrong. The list is then what it can be, so its rows answer.
+    val asking = changing?.let { Asking(it.name) } ?: naming?.let { Asking("") }
+    fun answer(name: String) {
+        val event = changing
+        when {
+            event != null -> vm.relink(event, name)
+            naming != null -> vm.link(naming, name, tick)
+        }
+        changing = null
+    }
+    fun cancelAsking() {
+        if (changing != null) changing = null else vm.namingDismissed()
+    }
+    BackHandler(enabled = changing != null) { changing = null }
+    // The thing in hand is most likely the next one on the walk, so a new code
+    // finds that row in view: the first not yet got after the furthest one got.
+    LaunchedEffect(naming) {
+        if (naming == null) return@LaunchedEffect
+        withFrameNanos {} // The bar that asks has taken its room by the next frame.
+        val walk = presentation.sections.filter { it.kind != SectionKind.ELSEWHERE }.flatMap { it.entries }
+        val next = walk.drop(walk.indexOfLast { it.ticked } + 1).firstOrNull() ?: walk.firstOrNull { !it.ticked } ?: return@LaunchedEffect
+        val index = keys.indexOf(entryKey(next.item))
+        val shown = listState.layoutInfo.visibleItemsInfo.any {
+            it.index == index && it.offset >= 0 && it.offset + it.size <= listState.layoutInfo.viewportEndOffset
+        }
+        if (index >= 0 && !shown) listState.animateScrollToItem(index)
     }
 
     LaunchedEffect(focus, keys) {
@@ -182,14 +223,18 @@ fun ListScreen(
             BottomArea(
                 state = state,
                 vm = vm,
-                onScan = onScan,
+                thumb = thumb,
+                held = held,
                 scanning = scanner != null,
+                asking = asking,
+                onAnswer = ::answer,
+                onCancelAsking = ::cancelAsking,
                 lastScan = lastScan.takeIf { showLastScan },
                 tick = tick,
                 onTick = onTick,
                 onChange = { changing = it },
             ) {
-                scanner?.let { Minimap(it, paused = naming != null || changing != null, tick = tick, vm = vm) }
+                scanner?.let { Viewfinder(it, paused = asking != null, tick = tick, state = state, onCode = onCode) }
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -231,34 +276,13 @@ fun ListScreen(
                             vm = vm,
                             onEdit = { editing = entry },
                             confidence = if (section.kind == SectionKind.RUN) confidence[entry.item] else null,
-                            flash = flash == entry.item,
+                            flash = flash == entry.item || seen == entry.item,
+                            onAnswer = if (asking != null) ({ answer(entry.name) }) else null,
                         )
                     }
                 }
             }
         }
-    }
-
-    if (scanner != null && naming != null) {
-        NamingDialog(
-            title = stringResource(R.string.new_barcode),
-            initial = "",
-            state = state,
-            onDismiss = vm::namingDismissed,
-            onSave = { vm.link(naming, it, tick) },
-        )
-    }
-    changing?.let { event ->
-        NamingDialog(
-            title = stringResource(R.string.what_is_this_code),
-            initial = event.name,
-            state = state,
-            onDismiss = { changing = null },
-            onSave = {
-                vm.relink(event, it)
-                changing = null
-            },
-        )
     }
 
     editing?.let { entry ->
@@ -481,6 +505,8 @@ private fun EntryRow(
     onEdit: () -> Unit,
     confidence: Confidence? = null,
     flash: Boolean = false,
+    /** Set while a code is asked about: the row then says "this one", and does nothing else. */
+    onAnswer: (() -> Unit)? = null,
 ) {
     var menu by remember { mutableStateOf(false) }
     val dim = if (entry.ticked) 0.55f else 1f
@@ -492,7 +518,15 @@ private fun EntryRow(
         confidence == Confidence.SETTLING -> colors.tertiaryContainer.copy(alpha = 0.2f).compositeOver(colors.surface)
         else -> colors.surface
     }
-    val background by animateColorAsState(if (flash) colors.primaryContainer else resting, label = "row")
+    val background by animateColorAsState(
+        when {
+            flash -> colors.primaryContainer
+            onAnswer != null -> colors.secondaryContainer
+            else -> resting
+        },
+        label = "row",
+    )
+    val onTap = onAnswer ?: { vm.setTicked(entry.item, !entry.ticked) }
     val bar = when (confidence) {
         Confidence.SETTLED -> colors.primary
         Confidence.SETTLING -> colors.tertiary
@@ -514,17 +548,17 @@ private fun EntryRow(
             .semantics { if (place != null) stateDescription = place }
             .heightIn(min = 64.dp)
             .combinedClickable(
-                onClick = { vm.setTicked(entry.item, !entry.ticked) },
-                onLongClick = { menu = true },
+                onClick = onTap,
+                onLongClick = if (onAnswer == null) ({ menu = true }) else null,
                 onLongClickLabel = actions,
             )
-            .testTag(Tags.entry(entry.item))
+            .testTag(if (onAnswer == null) Tags.entry(entry.item) else Tags.namingSuggestion(entry.item))
             .padding(start = 4.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(
             checked = entry.ticked,
-            onCheckedChange = { vm.setTicked(entry.item, it) },
+            onCheckedChange = { onTap() },
             modifier = Modifier
                 .size(56.dp)
                 .semantics { contentDescription = entry.name }
@@ -555,7 +589,7 @@ private fun EntryRow(
             )
         }
         Box {
-            IconButton(onClick = { menu = true }, modifier = Modifier.testTag(Tags.entryMenu(entry.item))) {
+            IconButton(onClick = { menu = true }, enabled = onAnswer == null, modifier = Modifier.testTag(Tags.entryMenu(entry.item))) {
                 Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.actions_for, entry.name))
             }
             EntryMenu(
@@ -629,8 +663,12 @@ private fun EntryMenu(
 private fun BottomArea(
     state: State,
     vm: AppViewModel,
-    onScan: (() -> Unit)?,
+    thumb: Thumb?,
+    held: Held?,
     scanning: Boolean,
+    asking: Asking?,
+    onAnswer: (String) -> Unit,
+    onCancelAsking: () -> Unit,
     lastScan: ScanEvent?,
     tick: Boolean,
     onTick: (Boolean) -> Unit,
@@ -664,12 +702,20 @@ private fun BottomArea(
     }
 
     Surface(tonalElevation = 3.dp, shadowElevation = 3.dp) {
-        Row(Modifier.windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars)).padding(8.dp), verticalAlignment = Alignment.Bottom) {
-            Column(Modifier.weight(1f)) {
-                lastScan?.let { LastScan(it, state, vm, onChange = { onChange(it) }) }
-                if (scanning) {
-                    ScanModeSwitch(tick, onTick, Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp))
+        Column(Modifier.windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars)).padding(8.dp)) {
+            if (asking == null) lastScan?.let { LastScan(it, state, vm, onChange = { onChange(it) }) }
+            if (scanning) {
+                Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    camera()
+                    Spacer(Modifier.width(12.dp))
+                    if (asking == null) ScanModeSwitch(tick, onTick, Modifier.weight(1f)) else AskingTitle(asking, Modifier.weight(1f))
                 }
+            }
+            if (asking != null) {
+                if (!scanning) AskingTitle(asking, Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                NamingBar(asking, state, onCancelAsking, onAnswer)
+            } else if (!scanning) {
+                // Nothing here while the camera is on: the list keeps the room, and the pad its place.
                 if (suggestions.isNotEmpty()) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 4.dp)) {
                         items(suggestions, key = { it.key.value }) { (key, name) ->
@@ -707,16 +753,6 @@ private fun BottomArea(
                         value = text,
                         onValueChange = { text = it },
                         placeholder = { Text(stringResource(R.string.add_an_item)) },
-                        trailingIcon = onScan?.let {
-                            {
-                                IconToggleButton(checked = scanning, onCheckedChange = { _ -> it() }, modifier = Modifier.testTag(Tags.SCAN_BUTTON)) {
-                                    Icon(
-                                        Icons.Default.QrCodeScanner,
-                                        contentDescription = stringResource(if (scanning) R.string.stop_scanning else R.string.scan_barcodes),
-                                    )
-                                }
-                            }
-                        },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { submit() }),
@@ -728,9 +764,10 @@ private fun BottomArea(
                     }
                 }
             }
-            if (scanning) {
-                Spacer(Modifier.width(8.dp))
-                camera()
+            // With the keyboard up the thumb is typing, and the list needs the room.
+            val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+            if (thumb != null && asking == null && !typing) {
+                ScanPad(thumb, held, on = scanning && held == null, tick = tick, state = state, modifier = Modifier.padding(top = 8.dp))
             }
         }
     }

@@ -82,10 +82,13 @@ object Tags {
     fun scanEvent(id: Long) = "scan-event:$id"
     fun scanUndo(id: Long) = "scan-undo:$id"
     fun scanChange(id: Long) = "scan-change:$id"
+    fun scanMeant(id: Long) = "scan-meant:$id"
     const val NAMING_FIELD = "naming-field"
     const val NAMING_SAVE = "naming-save"
     const val NAMING_CANCEL = "naming-cancel"
+    /** A row of the list while a code is asked about. */
     fun namingSuggestion(item: ItemKey) = "naming-suggestion:${item.value}"
+    fun namingTyped(item: ItemKey) = "naming-typed:${item.value}"
 
     fun router(id: String) = "router:$id"
     fun lab(id: String) = "lab:$id"

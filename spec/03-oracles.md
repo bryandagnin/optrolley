@@ -1,7 +1,7 @@
 # Tier 3 — Predicates and Oracles
 
 **Date:** 2026-10-09
-**Last updated:** 2026-11-23
+**Last updated:** 2026-12-29
 
 ---
 
@@ -38,6 +38,13 @@ record together with the app's current state.
   feel a scan, an add and a tick. `VIBRATE` is granted at install, reaches
   nothing beyond the phone and says nothing about the user, so it costs
   none of what O23 protects: no network beyond look-ups (O61), no location.
+
+**Revised 2026-12-29, with the owner's agreement**, to follow tier 1's D23:
+
+- *O48* had a scan to tick add and tick an item that was not on the list. In
+  a shop most such codes are ones the camera passed, not ones picked up, and
+  each put something on the list nobody wanted. The scan now does nothing
+  until the user says it was meant; what it then does is what O48 said.
 
 **Hard and soft.** Every oracle except O13–O18 is hard: every build satisfies
 it. O13–O18 judge a routing method; the first build ships several methods side
@@ -267,9 +274,10 @@ for barcode scanning; written from tiers 1–2 before any design.
   discarded and fetched again, and is not exported.
 - **O48 — A scan to tick is a tap.** Scanning a linked code to tick gives the
   same list, the same presentation at every store, and the same learning
-  once the trip ends, as tapping that item's tick at that moment — or, if
-  the item is not on the list, as typing its name and then tapping its tick.
-  Within the trip it moves nothing else (O7, O28).
+  once the trip ends, as tapping that item's tick at that moment. If the
+  item is not on the list the scan changes nothing until the user says it
+  was meant, and then gives the same as typing its name and then tapping its
+  tick. Within the trip it moves nothing else (O7, O28).
 - **O49 — A scan never unticks.** Scanning to tick an item already ticked
   changes nothing.
 

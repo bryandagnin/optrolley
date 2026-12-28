@@ -156,18 +156,27 @@ A way to add entries faster, especially at home from the empties, and to
 tick them off in the shop. It does nothing the user could not have typed or
 tapped.
 
-- **Scanning happens on the list itself** (D17). From the add bar the user
-  turns the camera on; a small viewfinder sits in the corner beside the add
-  bar, never over an entry, and codes are read one after another with a
-  buzz for each. The entry a scan adds or ticks is brought into view and
-  marked for a moment, and the last scan is shown above the add bar with
-  undo. The camera stays on until the user turns it off, finishes the trip
-  or leaves the app, or until a scan has done its work if they have asked
-  for that in Settings (F14).
+- **Scanning happens on the list itself** (D17), **by one press** (D23). A
+  wide pad lies along the foot of the screen. While it is held the camera is
+  on, a small viewfinder shows above it, never over an entry, and the pad
+  says what it sees and what lifting will do. Lifting does it. Sliding up off
+  the pad cancels, and a hold that read nothing does nothing.
+- **A tap on the pad keeps the camera on**, for scanning many things one
+  after another; another tap turns it off. So do finishing the trip and
+  leaving the app, and a scan that has done its work if they have asked for
+  that in Settings (F14).
+- **The pad takes nothing away.** Typing an item, the store and the menu are
+  where they were. The add bar gives way only while the camera is on.
+- Each code read is felt as a buzz. The entry a scan adds or ticks is brought
+  into view and marked for a moment, and the last scan is shown above the add
+  bar with undo.
 - **A code seen for the first time adds nothing until the user names it.**
-  Until it is named or declined, nothing else is read.
-  Naming offers the same suggestions as typing, with the list's own entries
-  first. The name given links the code to that item.
+  Until it is named or cancelled, nothing else is read. It is asked in place
+  of the add bar, with the list still there: tapping an entry says the code
+  is that, which suits another brand of something wanted, and anything else
+  is typed, with names used before offered. The name given links the code to
+  that item. Undoing that scan unlinks the code too, since a row is easily
+  tapped by mistake.
 - **A linked code adds its item exactly as typing its name would**, reusing
   the item and everything learned about it, and says so, with undo. A code
   for an item already on the list adds nothing twice; it says the entry is
@@ -183,9 +192,12 @@ tapped.
   once the trip ends or no store is picked. The user can switch it at any
   time. Ticking by scan is
   ticking: the entry is marked as got, as a tap would mark it, and learning
-  reads it the same way. An item scanned to tick that is not on the list is
-  added and ticked, since it has just been picked up. A scan never unticks,
+  reads it the same way. A scan never unticks,
   and tapping stays the way to tick for anyone who never scans.
+- **Scanned to tick, a code for something not on the list is taken for a
+  stray**: there are many codes to pass between two items. It is felt as a
+  lighter buzz, nothing is done, and the last scan offers to add and tick it,
+  which is one tap when it was meant. A code just named was meant.
 - The camera is asked for at the first scan, and only then. Without it,
   everything else works. No image is kept.
 - Links survive export and import (F9).

@@ -242,10 +242,13 @@ class InlineScanTest {
     }
 
     @Test
-    fun `scanned to tick, an item not on the list is added and ticked`() {
+    fun `scanned to tick, an item not on the list is offered, and added and ticked if meant`() {
         launch(midTrip)
         openScanner()
         scan(sugarB)
+        assertFalse(ItemKey("sugar") in entries())
+        compose.onNodeWithTag(Tags.scanMeant(vm.ui.value.scans.last().id)).performClick()
+        compose.waitForIdle()
         assertTrue(ticked(ItemKey("sugar")))
     }
 
@@ -259,6 +262,8 @@ class InlineScanTest {
         compose.waitForIdle()
         assertFalse(ticked(AppFixture.BREAD), "bread unticked")
         scan(sugarB)
+        compose.onNodeWithTag(Tags.scanMeant(vm.ui.value.scans.last().id)).performClick()
+        compose.waitForIdle()
         val sugar = vm.ui.value.scans.last()
         compose.onNodeWithTag(Tags.scanEvent(sugar.id)).assertIsDisplayed()
         compose.onNodeWithTag(Tags.scanUndo(sugar.id)).performClick()
@@ -327,6 +332,9 @@ class InlineScanTest {
 
         openScanner()
         scan(sugarB)
+        compose.onNodeWithTag(Tags.SCAN_MINIMAP).assertIsDisplayed() // a stray has done nothing yet
+        compose.onNodeWithTag(Tags.scanMeant(vm.ui.value.scans.last().id)).performClick()
+        compose.waitForIdle()
         compose.onNodeWithTag(Tags.SCAN_MINIMAP).assertDoesNotExist()
         assertTrue(ticked(ItemKey("sugar")), "a second start reads a second code")
     }

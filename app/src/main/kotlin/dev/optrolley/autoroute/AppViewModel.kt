@@ -74,7 +74,7 @@ data class Buzzes(val onAdd: Boolean = false, val onTick: Boolean = false)
 data class ScanStops(val afterAdd: Boolean = false, val afterTick: Boolean = false)
 
 /** Something to be felt as it is done (D22). A scan buzzes as it is read; the rest only when the user turns them on. */
-enum class Buzz { SCANNED, ADDED, TICKED, UNTICKED }
+enum class Buzz { SCANNED, STRAY, ADDED, TICKED, UNTICKED }
 
 /**
  * A word to the user. [undo] makes what takes it back from the state when
@@ -93,6 +93,10 @@ data class ScanEvent(
     val name: String,
     val added: Boolean,
     val ticked: Boolean = false,
+    /** Scanned to tick but not on the list, so nothing was done: most likely a code passed on the way (O48). */
+    val stray: Boolean = false,
+    /** This scan is what gave its code a meaning, so taking it back takes that back too. */
+    val linked: Boolean = false,
     val id: Long = System.nanoTime(),
 )
 
@@ -297,8 +301,10 @@ class AppViewModel(
      * in [UiState.scans]. One that is not linked adds nothing and waits in
      * [UiState.naming] for a name.
      *
-     * With [tick], a linked code ticks its entry instead, or adds and ticks
-     * it if it is not on the list; one already ticked is left as it is.
+     * With [tick], a linked code ticks its entry instead; one already ticked
+     * is left as it is. One not on the list is most likely a code passed on
+     * the way, so it is logged as a stray for the user to say it was meant
+     * ([strayMeant]), and nothing is done (O48).
      *
      * Scanned to add, a linked code may then be looked up (F13).
      */
@@ -333,7 +339,7 @@ class AppViewModel(
             // Scanned once linked, so the item the link names, made or found, is known by its id.
             { state ->
                 handled = true
-                logged(scan(state, code, n, tick, now))
+                logged(scan(state, code, n, tick, now, meant = true).let { (event, made) -> event.copy(linked = true) to made })
             },
         )
         if (!tick) afterwards { if (handled) lookups.scannedToAdd(code) }
@@ -358,15 +364,28 @@ class AppViewModel(
                 takeBack + Observation.CodeLinked(now, event.code, n)
             },
             { state ->
-                val (replaced, again) = scan(state, event.code, n, event.ticked, now)
-                _ui.update { ui -> ui.copy(scans = ui.scans.map { if (it.id == event.id) replaced else it }) }
-                again
+                replaced(event, scan(state, event.code, n, event.ticked || event.stray, now, meant = true))
             },
         )
     }
 
-    /** Takes back what [event] did, if it still stands: unticks what it ticked, removes what it added. */
-    fun undoScan(event: ScanEvent) = act { state -> undone(state, event, clock()) }
+    /** The user says the stray in [event] was meant: it is added and ticked, as typing then tapping it would (O48). */
+    fun strayMeant(event: ScanEvent) = act { state ->
+        val name = state.nameFor(event.code) ?: return@act emptyList()
+        replaced(event, scan(state, event.code, name, tick = true, clock(), meant = true))
+    }
+
+    /**
+     * Takes back what [event] did, if it still stands: unticks what it
+     * ticked, removes what it added, and unlinks the code it was the first to
+     * name. A row is easily tapped by mistake, and a wrong link left behind
+     * would tick the wrong thing at every later scan.
+     */
+    fun undoScan(event: ScanEvent) = act { state ->
+        val now = clock()
+        val unlinked = Observation.CodeUnlinked(now, event.code).takeIf { event.linked && state.codes[event.code] == event.item }
+        undone(state, event, now) + listOfNotNull(unlinked)
+    }
 
     /** The camera was refused: nothing changes but a word on why scanning will not open (O46). */
     fun cameraRefused() = say("Scanning needs the camera. Everything else works without it.")
@@ -374,19 +393,21 @@ class AppViewModel(
     /**
      * What a scan of [code], meaning [name], does: added as typing it would,
      * or with [tick] ticked as a tap would, added first if not on the list.
+     * That last is only if [meant], said by the user and not only read (O48).
      * An item already on the list is not added twice (F1). One already
      * ticked records nothing: a second tick would move its final tick, and
      * with it what the trip teaches (O49). [name] is linked by now, so its
      * item exists, and is known by its id rather than by the name, which a
      * rename may have taken from it.
      */
-    private fun scan(state: State, code: Barcode, name: String, tick: Boolean, now: Long): Pair<ScanEvent, List<Observation>> {
+    private fun scan(state: State, code: Barcode, name: String, tick: Boolean, now: Long, meant: Boolean = false): Pair<ScanEvent, List<Observation>> {
         val key = state.itemNamed(name) ?: ItemKey.of(name)
         val entry = state.entries.firstOrNull { it.item == key }
         val add = Observation.Added(now, name, code = code)
         val tap = Observation.Ticked(now, key, code)
         return when {
             !tick -> ScanEvent(code, key, name, added = entry == null) to listOfNotNull(add.takeIf { entry == null })
+            entry == null && !meant -> ScanEvent(code, key, name, added = false, stray = true) to emptyList()
             entry == null -> ScanEvent(code, key, name, added = true, ticked = true) to listOf(add, tap)
             entry.ticked -> ScanEvent(code, key, name, added = false) to emptyList()
             else -> ScanEvent(code, key, name, added = false, ticked = true) to listOf(tap)
@@ -395,6 +416,12 @@ class AppViewModel(
 
     private fun logged(result: Pair<ScanEvent, List<Observation>>): List<Observation> {
         _ui.update { it.copy(scans = it.scans + result.first) }
+        return result.second
+    }
+
+    /** Logs what came of scanning [event] again where it was logged. */
+    private fun replaced(event: ScanEvent, result: Pair<ScanEvent, List<Observation>>): List<Observation> {
+        _ui.update { ui -> ui.copy(scans = ui.scans.map { if (it.id == event.id) result.first else it }) }
         return result.second
     }
 

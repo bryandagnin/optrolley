@@ -189,7 +189,7 @@ class ScanTickOraclesTest {
     }
 
     @Test
-    fun `O48 scanning to tick an item not on the list is typing then tapping it`() {
+    fun `O48 scanning to tick an item not on the list does nothing until it is said to be meant, then is typing then tapping it`() {
         for ((code, name) in listOf(breadCode to "Bread", teaCode to "Tea")) for (midTrip in listOf(false, true)) {
             val what = "scanning $name to tick, not on the list${if (midTrip) ", mid-trip" else ""}"
             val item = ItemKey.of(name)
@@ -202,8 +202,17 @@ class ScanTickOraclesTest {
             }
             val disk = scanned.onDisk()
             val before = scanned.presentation
+            val trip = scanned.ui.state!!.trip
             later()
             scanned.vm.scanned(code, tick = true)
+            idle()
+            assertEquals(disk, scanned.onDisk(), "$what, recorded something before it was said to be meant")
+            assertEquals(before, scanned.presentation, "$what, changed the presentation before it was said to be meant")
+            assertEquals(trip, scanned.ui.state!!.trip, "$what, touched the trip before it was said to be meant")
+            assertEvent(scanned, code, item, added = false, ticked = false, what = what)
+            assertTrue(scanned.ui.scans.last().stray, "$what, was not offered")
+
+            scanned.vm.strayMeant(scanned.ui.scans.last())
             tapped.vm.add(name, null, null)
             tapped.vm.setTicked(item, true)
             idle()
@@ -315,9 +324,11 @@ class ScanTickOraclesTest {
         assertEquals(true, scanned.entry(AppFixture.MILK)?.ticked, "scanning milk to tick unticked it")
         assertEvent(scanned, milkCode, AppFixture.MILK, added = false, ticked = false, what = "scanning milk, already ticked, to tick")
 
-        // Tea, not on the list: the first scan adds and ticks it, the second finds it ticked.
+        // Tea, not on the list: the first scan, meant, adds and ticks it, the second finds it ticked.
         later()
         scanned.vm.scanned(teaCode, tick = true)
+        idle()
+        scanned.vm.strayMeant(scanned.ui.scans.last())
         tapped.vm.add("Tea", null, null)
         tapped.vm.setTicked(tea, true)
         idle()

@@ -344,11 +344,22 @@ its item through a rename (O55). `nameFor(code)` gives that item's current
 name, so a scan adds what typing the name would. A link alone changes
 nothing on the list (O44).
 
-**Where it lives (D17).** On the list screen. The scan button in the add bar
-turns on a small viewfinder in the bottom corner, beside the add bar and
-never over an entry (O3), with an Add / Tick switch and a line above the add
-field for the last scan, with Undo and Change. The entry a scan adds or
-ticks is scrolled into view and its row flashes. The camera stays on until
+**Where it lives (D17, D23).** On the list screen. `ScanPad` is the last thing
+in the bottom area, as wide as the screen, so whatever appears above it never
+moves it from under the thumb. Pressing it turns the camera on at once, not
+once it is known to be a hold, so no time is lost starting it. Codes read
+while it is held are kept (`Held`), the last one counting, and the pad shows
+the item and what lifting will do; the view model hears of a code only when
+the thumb lifts. Lifted within 0.3 s it was a tap, and the camera stays on.
+Lifted 24 dp or more above the pad it is cancelled. A press taken away by the
+system is cancelled too. A screen reader's press is a tap, since it cannot
+hold. The pad goes while the keyboard is up.
+
+While the camera is on, a small square viewfinder and an Add / Tick switch
+take the place of the add bar, never over an entry (O3). Above them is a line
+for the last scan, with Undo and Change, which stays after the camera goes.
+The entry a scan adds or ticks, or would while the pad is held, is scrolled
+into view and its row marked. Kept on, the camera stays on until
 turned off, the trip is finished, or the app goes to the background; then
 the viewfinder goes and the camera is released. The switch goes to Tick when
 a store is picked, with the camera on or off, and starts on Tick from then
@@ -373,7 +384,7 @@ one-handed (T2).
   camera goes, until it is turned off by hand or the trip or the app ends.
 - **One name at a time.** While a code waits for its name no frame is
   decoded, and the view model lets go of any code, known or not, that was
-  read before the sheet came up.
+  read before it was asked about.
 - **Aimed, not glimpsed.** The viewfinder is square, and the camera is
   given that square as one crop for the picture and for decoding, so what
   is shown is what can be read. Of it only the middle is read, a square 0.7
@@ -384,18 +395,27 @@ one-handed (T2).
   one. After a scan nothing else is accepted for 1 s, while the phone
   comes away. A code still in view when naming closes counts as never
   having left.
-- **Tick mode:** a known code ticks its entry; one not on the list is added
-  and ticked (O48); one already ticked records nothing (O49) — not a second
+- **Tick mode:** a known code ticks its entry. One not on the list is logged
+  as a stray with **Add and tick**, and nothing is recorded until that is
+  pressed (`strayMeant`), when it is an `Added` and a `Ticked` (O48). A stray
+  is a lighter buzz, and does not count as the scan that turns the camera
+  off. One already ticked records nothing (O49) — not a second
   `Ticked`, which would move its final tick and change what the trip
   teaches. Undo unticks, or removes what the scan added; Change undoes it
   and ticks the new item.
 - **Add mode:** a known code is added at once, or "already on the list" (F1), logged on
   the scanner with Undo (removes it) and Change (relinks: removes the entry
   this scan added, if it is still unticked, links, adds the new item).
-- **Unknown code:** decoding pauses and a sheet asks for a name, offering the
-  list's own entries first, then known names as the user types. The sheet
-  suggests naming things as they would be written on a list, so that brands
-  can share one name. Cancel records nothing (O42).
+- **Unknown code:** decoding pauses and a naming bar takes the add bar's
+  place, the viewfinder shrinking if the camera is on. The rows of the list
+  are the first answer: while it is asking, a tap on one links the code to it
+  and does nothing else, and its menu is off. The first entry not yet got
+  after the furthest one got is brought into view, being the likeliest to be
+  in hand; nothing is reordered (T2). Anything else is typed, with
+  known names offered. Back or Cancel records nothing (O42). Change on the
+  last scan asks the same way. Undo of a scan that named its code records a
+  `CodeUnlinked` as well: a wrong link left behind would tick the wrong thing
+  at every later scan.
 
 **Decoding.** On the device: ZXing's core library on CameraX `ImageAnalysis`
 frames, reading the luminance plane, rotated upright. Retail formats only —

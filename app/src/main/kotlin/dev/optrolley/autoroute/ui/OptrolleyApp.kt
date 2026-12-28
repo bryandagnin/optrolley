@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.optrolley.autoroute.AppViewModel
 import dev.optrolley.autoroute.R
 import dev.optrolley.autoroute.scan.Scanner
+import dev.optrolley.core.Barcode
 import java.io.IOException
 import java.time.LocalDate
 
@@ -71,47 +72,81 @@ fun OptrolleyApp(vm: AppViewModel, scanner: Scanner? = null) {
 
     // Asked for at the first scan, never before (D15). Refused, the list carries on as it was.
     fun cameraGranted() = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-    // The corner viewfinder is on only while asked for (D17): off again when
-    // the trip is finished or the app leaves the screen, which releases the camera.
+    // The camera is on only while asked for: under the thumb (D23), or kept on
+    // by a tap until the trip is finished or the app leaves the screen, which
+    // releases it.
     var scanning by rememberSaveable { mutableStateOf(false) }
+    var held by remember { mutableStateOf<Held?>(null) }
     var tick by rememberSaveable { mutableStateOf(false) }
     // The store picked for a trip not yet ended. The selected store alone does
     // not say a trip is meant: one that idles out leaves it selected, and
     // empties scanned at home must not tick (tier 4 §7.1).
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
-    fun startScanning() {
+    fun chooseMode() {
         val state = ui.state
         tick = state?.trip != null || (picked != null && picked == state?.selected?.value)
-        scanning = true
     }
     // A scan that turned the camera off still shows what it did, with its undo.
     var stoppedByScan by rememberSaveable { mutableStateOf(false) }
     val stops by vm.scanStops.collectAsStateWithLifecycle()
-    var scansSeen by remember { mutableStateOf(ui.scans.size) }
-    // Counted, not told by the last one's id: relinking replaces a scan, and is not one.
-    LaunchedEffect(ui.scans.size) {
-        if (scanning && ui.scans.size > scansSeen && (if (tick) stops.afterTick else stops.afterAdd)) {
+    // Counted, not told by the last one's id: relinking replaces a scan, and
+    // is not one. A stray has done nothing until it is said to be meant.
+    val scansDone = ui.scans.count { !it.stray }
+    var scansSeen by remember { mutableStateOf(scansDone) }
+    LaunchedEffect(scansDone) {
+        if (scanning && scansDone > scansSeen && (if (tick) stops.afterTick else stops.afterAdd)) {
             scanning = false
             stoppedByScan = true
         }
-        scansSeen = ui.scans.size
+        scansSeen = scansDone
     }
     val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) startScanning() else vm.cameraRefused()
+        if (granted) {
+            chooseMode()
+            scanning = true
+        } else {
+            vm.cameraRefused()
+        }
     }
-    val onScan: (() -> Unit)? = scanner?.let {
-        {
+    fun act(code: Barcode) {
+        stoppedByScan = true
+        vm.scanned(code, tick)
+    }
+    val thumb = object : Thumb {
+        override fun pressed() {
+            if (scanning || !cameraGranted()) return
+            chooseMode()
+            held = Held()
+        }
+
+        override fun moved(off: Boolean) {
+            held = held?.copy(off = off)
+        }
+
+        override fun lifted(tapped: Boolean, off: Boolean) {
+            val was = held
+            held = null
             when {
+                off -> Unit
                 scanning -> {
                     scanning = false
                     stoppedByScan = false
                 }
-                cameraGranted() -> startScanning()
-                else -> cameraPermission.launch(Manifest.permission.CAMERA)
+                !cameraGranted() -> cameraPermission.launch(Manifest.permission.CAMERA)
+                was == null -> Unit // The app left the screen under the thumb.
+                else -> {
+                    scanning = tapped
+                    was.code?.let(::act)
+                }
             }
+        }
+
+        override fun lost() {
+            held = null
         }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        held = null
         scanning = false
         stoppedByScan = false
     }
@@ -123,7 +158,10 @@ fun OptrolleyApp(vm: AppViewModel, scanner: Scanner? = null) {
             scanning = false
             stoppedByScan = false
             // Picking another store also ends the trip, and that pick stands.
-            if (picked == ended.store?.value) picked = null
+            if (picked == ended.store?.value) {
+                picked = null
+                tick = false
+            }
         }
         lastTrip = trip
     }
@@ -159,6 +197,7 @@ fun OptrolleyApp(vm: AppViewModel, scanner: Scanner? = null) {
                 CircularProgressIndicator()
             }
             else -> {
+                BackHandler(enabled = screen == Screen.LIST && ui.naming != null) { vm.namingDismissed() }
                 BackHandler(enabled = screen != Screen.LIST) { screen = Screen.LIST }
                 when (screen) {
                     Screen.LIST -> ListScreen(
@@ -175,8 +214,10 @@ fun OptrolleyApp(vm: AppViewModel, scanner: Scanner? = null) {
                         onOpen = { screen = it },
                         onExport = { exporter.launch("optrolley-${LocalDate.now()}.json") },
                         onImport = { importer.launch(arrayOf("application/json", "text/*", "application/octet-stream")) },
-                        onScan = onScan,
-                        scanner = scanner?.takeIf { scanning },
+                        thumb = thumb.takeIf { scanner != null },
+                        held = held,
+                        onCode = { code -> if (held != null) held = held?.copy(code = code) else if (scanning) vm.scanned(code, tick) },
+                        scanner = scanner?.takeIf { scanning || held != null },
                         tick = tick,
                         onTick = { tick = it },
                         scans = ui.scans,

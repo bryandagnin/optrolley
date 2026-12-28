@@ -27,7 +27,7 @@ class Buzzer(context: Context) {
     fun buzz(buzz: Buzz) {
         val v = vibrator?.takeIf { it.hasVibrator() } ?: return
         val effect = VibrationEffect.createPredefined(
-            if (buzz == Buzz.UNTICKED) VibrationEffect.EFFECT_TICK else VibrationEffect.EFFECT_HEAVY_CLICK,
+            if (buzz == Buzz.UNTICKED || buzz == Buzz.STRAY) VibrationEffect.EFFECT_TICK else VibrationEffect.EFFECT_HEAVY_CLICK,
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             v.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_MEDIA))

@@ -21,7 +21,7 @@
     <string name="list_empty">Nothing on the list. Add something below.</string>
     <string name="add_an_item">Add an item</string>
     <string name="quantity_and_note">Quantity and note</string>
-    <string name="scan_barcodes">Scan barcodes</string>
+    <string name="scan_barcodes">Keep the camera on</string>
     <string name="stop_scanning">Stop scanning</string>
     <string name="history_unreadable">The saved history could not be read, so nothing will be recorded until it is fixed.\n\n%1$s</string>
     <string name="file_unopenable">The file could not be opened</string>
@@ -74,11 +74,27 @@
     <string name="scan_added_and_ticked">added and ticked</string>
     <string name="scan_ticked">ticked</string>
     <string name="scan_added">added</string>
+    <string name="scan_stray">not on the list</string>
+    <string name="add_and_tick">Add and tick</string>
     <string name="scan_already_ticked">already ticked</string>
     <string name="scan_already_on_list">already on the list</string>
     <string name="new_barcode">New barcode</string>
     <string name="what_is_this_code">What is this code?</string>
-    <string name="naming_hint">Name it as you would write it on the list. Brands that will do instead of each other can share one name.</string>
+    <string name="naming_hint">Tap what it is in the list, or name it here.</string>
+    <string name="name_something_else">Something else</string>
+    <string name="pad_rest">Hold to scan</string>
+    <string name="pad_rest_hint">Tap to keep the camera on</string>
+    <string name="pad_on">Stop</string>
+    <string name="pad_on_hint">Tap to turn the camera off</string>
+    <string name="pad_looking">Looking…</string>
+    <string name="pad_slide_to_cancel">Slide up to cancel</string>
+    <string name="pad_lift_to_cancel">Lift to cancel</string>
+    <string name="pad_lift_to_name">Lift to say what it is</string>
+    <string name="pad_lift_to_tick">Lift to tick</string>
+    <string name="pad_lift_to_add">Lift to add</string>
+    <string name="pad_not_on_list">Not on the list</string>
+    <string name="pad_already_ticked">Already ticked</string>
+    <string name="pad_already_on_list">Already on the list</string>
 
     <!-- Items: renaming, joining, and the library -->
     <string name="items">Items</string>
@@ -112,7 +128,7 @@
     <string name="setting_buzz_on_tick">Buzz when ticking</string>
     <string name="setting_buzz_on_tick_description">The phone gives a short buzz as an entry is ticked, and a lighter one as it is unticked, so you can feel it took without looking. Felt even with touch vibration off, at the phone’s media vibration strength.</string>
     <string name="setting_stop_after_tick">Camera off after a scan to tick</string>
-    <string name="setting_stop_after_tick_description">In Tick mode, one scan turns the camera off, so it reads nothing else on the way to the next item. A new barcode turns it off once named.</string>
+    <string name="setting_stop_after_tick_description">When the camera is kept on in Tick mode, one scan turns it off, so it reads nothing else on the way to the next item. A new barcode turns it off once named, and one not on the list only if you say it was meant.</string>
     <string name="setting_stop_after_add">Camera off after a scan to add</string>
     <string name="setting_stop_after_add_description">The same in Add mode. Leave this off to scan several empties one after another.</string>
 
