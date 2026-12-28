@@ -14,6 +14,10 @@ services:
       # The debug signing key lives here. Without a volume each run makes a
       # new one, and the phone refuses every update as a different signer.
       - android-home:/root/.android
+      # Robolectric fetches Android itself (150 MB) here, outside Gradle's
+      # cache. Without a volume every run asks Maven Central for it again,
+      # which refuses an address that asks too often (429, for a day).
+      - m2:/root/.m2
     # Host-adb route: ADB_SERVER_SOCKET=tcp:host.docker.internal:5037. No
     # extra_hosts mapping: Rancher Desktop already resolves that name to the
     # Windows host, and host-gateway would point it at the VM's bridge instead.
@@ -40,3 +44,5 @@ volumes:
     name: ${GRADLE_CACHE_VOLUME:-optrolley-gradle-cache}
   android-home:
     name: optrolley-android-home
+  m2:
+    name: optrolley-m2
