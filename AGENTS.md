@@ -90,6 +90,13 @@ have read that file. Ordered; the lower number wins a conflict.
 6. **Works with no connection.** No account, no server of its own. Nothing
    done in a shop needs the network; it is used only for the item library's
    lookups at home. The list and the trips are never sent anywhere.
+7. **Nothing left to remove.** "Perfection is attained, not when there is
+   nothing left to add, but when there is nothing left to remove" (after
+   Saint-Exupéry). Every feature, control, question and word earns its place
+   or goes.
+8. **The user's choice.** Behaviour that divides people is an option, off
+   until turned on. An option is still something added (7): not a way out of
+   deciding, and never a way to turn off 1–6.
 
 ## Things to know before designing
 

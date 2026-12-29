@@ -12,8 +12,8 @@ with self-optimising auto-routing") and two answers about scope. The owner
 accepted it as drafted by going ahead with the build (2026-10-18); the field
 trial is where it gets tested. §4 marks which decisions were stated, which
 were inferred, and which were accepted that way. Barcode scanning (D14–D15)
-was asked for by the owner ahead of the trial and revises §3. T5, T6, D10
-and D18–D22 are the owner's direction after the first weeks of use.
+was asked for by the owner ahead of the trial and revises §3. T5–T8, D10
+and D18–D23 are the owner's direction after the first weeks of use.
 
 ---
 
@@ -51,7 +51,8 @@ useful; working it out from location is a convenience layered on top (D4).
 
 ## 2. Core tenets
 
-Ordered. When two conflict, the lower number wins.
+Ordered. When two conflict, the lower number wins. T1–T6 say what the app
+must hold to; T7 and T8 say how everything else about it is decided.
 
 ### T1. Nothing on the list is ever lost
 
@@ -115,6 +116,32 @@ The list and the trips are never sent anywhere.
 
 *Why:* a list that needs a connection fails in exactly the place it is used.
 
+### T7. Nothing left to remove
+
+> Perfection is attained, not when there is nothing left to add, but when
+> there is nothing left to remove.
+>
+> — after Antoine de Saint-Exupéry, *Terre des hommes* (1939)
+
+Every feature, control, question, word on the screen and part of the code has
+to earn its place, and what no longer does is taken out. Between two ways of
+doing something, the one that leaves less for the user to see, learn or do is
+the better one.
+
+*Why:* the app is used in glances, one-handed, in a shop. Whatever is there
+and not needed is in the way of what is. It is also how the app came to be
+what it is: no aisles, no categories, no setup, no account.
+
+### T8. The user's choice
+
+Where people would reasonably want different things, the app does not decide
+for them. The behaviour is an option, and it is off until turned on. What the
+user has chosen or said is never overruled by what the app has worked out.
+
+*Why:* it is their list, their phone and their way of shopping. A behaviour
+some want and others would hate is wrong for someone whichever way it is
+built in, and an option left off costs the others almost nothing.
+
 ### Where they bite
 
 - **T1 over T4.** Passively inferring "this shop doesn't stock that" would
@@ -127,6 +154,10 @@ The list and the trips are never sent anywhere.
 - **T6 over the library.** Looking a code up needs the network (D20), so it
   is never in the way of adding, ticking or scanning: those finish whether
   or not an answer ever comes.
+- **T7 over T8.** An option is itself something added, so it is for what
+  truly divides people, not a way out of deciding. Where one way is better
+  for nearly everyone, that is what the app does, with no switch for it.
+- **T1–T6 over T8.** No option turns one of them off.
 
 ## 3. Steering: what this is not
 
