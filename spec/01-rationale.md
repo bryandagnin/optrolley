@@ -12,8 +12,8 @@ with self-optimising auto-routing") and two answers about scope. The owner
 accepted it as drafted by going ahead with the build (2026-10-18); the field
 trial is where it gets tested. §4 marks which decisions were stated, which
 were inferred, and which were accepted that way. Barcode scanning (D14–D15)
-was asked for by the owner ahead of the trial and revises §3. T5–T8, D10
-and D18–D23 are the owner's direction after the first weeks of use.
+was asked for by the owner ahead of the trial and revises §3. T5–T8, D4,
+D10 and D18–D23 are the owner's direction after the first weeks of use.
 
 ---
 
@@ -46,8 +46,8 @@ Two things about shops shape everything below:
   can be got here, in the order it will be met — without losing sight of what
   still has to be got elsewhere.
 
-So the app must know which shop it is in. Being told by hand is enough to be
-useful; working it out from location is a convenience layered on top (D4).
+So the app must know which shop it is in. It is told, by hand, with a tap
+(D4).
 
 ## 2. Core tenets
 
@@ -182,7 +182,7 @@ built in, and an option left off costs the others almost nothing.
 | D1 | The project is called `optrolley-autoroute` (**opt**imal trolley). | stated |
 | D2 | "Auto-routing" is the in-shop order of the list, learned from tick-off order. | inferred; accepted |
 | D3 | The app is store-aware: routes are per shop, and availability is per shop or chain. | stated |
-| D4 | The current shop is chosen by hand first. Automatic detection (e.g. geofence) is a later convenience and may only ever *supply* that same choice. | stated |
+| D4 | The current shop is chosen by hand. The app does not work it out from location, not even as an option: that would cost a location permission, and something watching in the background, to save one deliberate tap (T7). | stated |
 | D5 | Single user, single device, no account and no server of its own. | accepted |
 | D6 | Native Android in Kotlin; routing logic in a module with no Android dependency. Reasoning and counter-case in tier 4 §1. | accepted |
 | D7 | Planning a trip across several shops is out of scope for now. | accepted |

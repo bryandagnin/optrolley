@@ -21,7 +21,7 @@ replayed from the action log. The router is still chosen by data (§5).
 - `:core` — plain Kotlin/JVM, no Android dependency. Actions, state and the
   record, the presentation function, the router, the simulator.
 - `:app` — Android. UI (Jetpack Compose), storage, export, the barcode
-  scanner, and later location.
+  scanner.
 
 What drives the split:
 
@@ -36,13 +36,12 @@ What drives the split:
 
 **Strongest counter-case: this should be a web app.** An installable PWA
 needs no Android toolchain at all, runs offline, and the pure core would be
-the same shape in TypeScript. It gives up background geofencing — which D4
-already ranks as a nice-to-have — and it puts the observation history in
-browser storage, which the browser may evict. It is rejected here because the
-brief says "android app", because the history is the one irreplaceable
-artefact (T5) and deserves storage the app controls, and because location is
-wanted eventually. If store detection is dropped, this case gets stronger and
-should be reopened.
+the same shape in TypeScript. It puts the record of trips in browser storage,
+which the browser may evict. It is rejected here because the brief says
+"android app", and because the record is the one irreplaceable artefact (T5)
+and deserves storage the app controls. Needing no location (D4) takes one
+argument for native away; those two stand without it, and the native app now
+exists and works.
 
 A weaker counter-case: Rust and Go are already installed and used in sibling
 projects, and Kotlin is a new toolchain here. But a Rust or Go core on Android
@@ -328,8 +327,6 @@ the thing it judges will share its blind spots.
   camera is declared as an optional feature, so a phone without one can
   still install the app. The manifest test fails on any other permission a
   library brings.
-- **Store detection (F10).** Staged as in open questions H1; not in the first
-  build.
 
 ### 7.1 Scanning (F12)
 
@@ -572,7 +569,6 @@ suggests.
 8. Export and import (O22).
 9. **Field trial**: real trips in real shops, testing the tier 1 §5
    assumptions. Expect this to send changes back up the tiers.
-10. Store detection.
 
 ## 10. Build order — second build
 

@@ -252,18 +252,9 @@ from one item to the next in a shop there are many codes to read by
 accident; empties at home are scanned one after another. What the scan did
 stays on screen with its undo.
 
-## 15. Store detection (F10) — later
+## 15. Out of scope for this tier
 
-- With location permission, the app suggests the nearest known store when
-  opened.
-- A store's location is learned the same way as its layout: from where the
-  user was when they selected it. It is never typed in.
-- A suggestion never changes the store during a trip.
-
-Not part of the first build. Staging is in open questions H1.
-
-## 16. Out of scope for this tier
-
-Everything tier 1 §3 excludes, plus: multiple lists (D9), shared lists (H4),
-manual drag-to-reorder as a teaching signal (H5), and any presentation of
-*why* an entry is where it is (how sure the run is, F5, is not why).
+Everything tier 1 §3 excludes, plus: detecting the store (D4), multiple
+lists (D9), shared lists (H4), manual drag-to-reorder as a teaching signal
+(H5), and any presentation of *why* an entry is where it is (how sure the run
+is, F5, is not why).
