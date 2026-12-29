@@ -348,9 +348,9 @@ nothing on the list (O44).
 in the bottom area, as wide as the screen, so whatever appears above it never
 moves it from under the thumb. Pressing it turns the camera on at once, not
 once it is known to be a hold, so no time is lost starting it. Codes read
-while it is held are kept (`Held`), the last one counting, and the pad shows
-the item and what lifting will do; the view model hears of a code only when
-the thumb lifts. Lifted within 0.3 s it was a tap, and the camera stays on.
+while it is held are kept (`Held`), the last one counting. The item and what
+lifting will do are shown beside the viewfinder (`Seen`), since the thumb
+covers the pad. The view model hears of a code only when the thumb lifts. Lifted within 0.3 s it was a tap, and the camera stays on.
 Lifted 24 dp or more above the pad it is cancelled. A press taken away by the
 system is cancelled too. A screen reader's press is a tap, since it cannot
 hold. The pad goes while the keyboard is up.

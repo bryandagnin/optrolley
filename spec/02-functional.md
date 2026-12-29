@@ -158,9 +158,10 @@ tapped.
 
 - **Scanning happens on the list itself** (D17), **by one press** (D23). A
   wide pad lies along the foot of the screen. While it is held the camera is
-  on, a small viewfinder shows above it, never over an entry, and the pad
-  says what it sees and what lifting will do. Lifting does it. Sliding up off
-  the pad cancels, and a hold that read nothing does nothing.
+  on, a small viewfinder shows above it, never over an entry, and beside
+  that, clear of the thumb, is what it sees and what lifting will do. Lifting
+  does it. Sliding up off the pad cancels, and a hold that read nothing does
+  nothing.
 - **A tap on the pad keeps the camera on**, for scanning many things one
   after another; another tap turns it off. So do finishing the trip and
   leaving the app, and a scan that has done its work if they have asked for

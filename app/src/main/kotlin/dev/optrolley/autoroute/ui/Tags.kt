@@ -77,6 +77,7 @@ object Tags {
 
     const val SCAN_BUTTON = "scan"
     const val SCAN_MINIMAP = "scan-minimap"
+    const val SCAN_SEEN = "scan-seen"
     const val SCAN_MODE_ADD = "scan-mode:add"
     const val SCAN_MODE_TICK = "scan-mode:tick"
     fun scanEvent(id: Long) = "scan-event:$id"

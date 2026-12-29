@@ -708,7 +708,14 @@ private fun BottomArea(
                 Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     camera()
                     Spacer(Modifier.width(12.dp))
-                    if (asking == null) ScanModeSwitch(tick, onTick, Modifier.weight(1f)) else AskingTitle(asking, Modifier.weight(1f))
+                    Column(Modifier.weight(1f)) {
+                        if (asking != null) {
+                            AskingTitle(asking)
+                        } else {
+                            held?.let { Seen(it, tick, state, Modifier.padding(bottom = 4.dp)) }
+                            ScanModeSwitch(tick, onTick, Modifier.fillMaxWidth())
+                        }
+                    }
                 }
             }
             if (asking != null) {
@@ -767,7 +774,7 @@ private fun BottomArea(
             // With the keyboard up the thumb is typing, and the list needs the room.
             val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
             if (thumb != null && asking == null && !typing) {
-                ScanPad(thumb, held, on = scanning && held == null, tick = tick, state = state, modifier = Modifier.padding(top = 8.dp))
+                ScanPad(thumb, held, on = scanning && held == null, modifier = Modifier.padding(top = 8.dp))
             }
         }
     }

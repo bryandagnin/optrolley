@@ -88,6 +88,8 @@
     <string name="pad_on_hint">Tap to turn the camera off</string>
     <string name="pad_looking">Looking…</string>
     <string name="pad_slide_to_cancel">Slide up to cancel</string>
+    <string name="pad_lift_when_done">Lift when done</string>
+    <string name="pad_slide_back">Slide back to keep scanning</string>
     <string name="pad_lift_to_cancel">Lift to cancel</string>
     <string name="pad_lift_to_name">Lift to say what it is</string>
     <string name="pad_lift_to_tick">Lift to tick</string>

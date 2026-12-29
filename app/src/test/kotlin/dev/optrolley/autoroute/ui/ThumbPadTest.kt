@@ -9,6 +9,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -130,12 +131,28 @@ class ThumbPadTest {
         press()
         compose.onNodeWithTag(Tags.SCAN_MINIMAP).assertIsDisplayed()
         scan(breadCode)
-        pad.assertTextContains("Bread", substring = true)
+        compose.onNodeWithTag(Tags.SCAN_SEEN).assertTextContains("Bread", substring = true)
         assertFalse(entry(AppFixture.BREAD)!!.ticked, "nothing is done until the thumb lifts")
         lift()
         assertTrue(entry(AppFixture.BREAD)!!.ticked)
         cameraIsOff()
         compose.onNodeWithTag(Tags.scanUndo(vm.ui.value.scans.single().id)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `what it sees is said above the thumb, and the pad stays where it is`() {
+        launch(AppFixture.history + Observation.CodeLinked(AppFixture.START + 55_000, beansCode, "Beans"))
+        val atRest = pad.getUnclippedBoundsInRoot()
+        press()
+        scan(beansCode)
+        val seen = compose.onNodeWithTag(Tags.SCAN_SEEN)
+        seen.assertIsDisplayed()
+        seen.assertTextContains("Beans")
+        seen.assertTextContains("Lift to add")
+        assertTrue(seen.getUnclippedBoundsInRoot().bottom <= atRest.top, "the name is under the thumb")
+        assertEquals(atRest, pad.getUnclippedBoundsInRoot(), "the pad moved under the thumb")
+        lift()
+        seen.assertDoesNotExist()
     }
 
     @Test

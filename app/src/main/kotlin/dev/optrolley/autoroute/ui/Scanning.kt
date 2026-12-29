@@ -85,17 +85,24 @@ interface Thumb {
 
 /**
  * The one control for the camera (D23), under the thumb and as wide as the
- * screen: held, the camera looks and the pad says what it sees; lifted, that
- * is done. Sliding up off it cancels. A tap keeps the camera on ([on]) and
+ * screen: held, the camera looks and what it sees is said above ([Seen]);
+ * lifted, that is done. Sliding up off it cancels. A tap keeps the camera on ([on]) and
  * another turns it off, for a pile of empties. It is the last thing on the
  * screen, so what appears above it never moves it from under the thumb.
  */
 @Composable
-fun ScanPad(thumb: Thumb, held: Held?, on: Boolean, tick: Boolean, state: State, modifier: Modifier = Modifier) {
+fun ScanPad(thumb: Thumb, held: Held?, on: Boolean, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val current by rememberUpdatedState(thumb)
     val cancelling = held?.off == true
-    val (title, hint) = padWords(held, on, tick, state)
+    val (title, hint) = when {
+        on -> stringResource(R.string.pad_on) to stringResource(R.string.pad_on_hint)
+        held == null -> stringResource(R.string.pad_rest) to stringResource(R.string.pad_rest_hint)
+        // Mostly under the thumb, so only what needs no reading. Both lines are
+        // always filled: an empty one is shorter, and the pad would move.
+        cancelling -> stringResource(R.string.pad_lift_to_cancel) to stringResource(R.string.pad_slide_back)
+        else -> stringResource(R.string.pad_slide_to_cancel) to stringResource(R.string.pad_lift_when_done)
+    }
     val toggle = stringResource(if (on) R.string.stop_scanning else R.string.scan_barcodes)
     Column(
         modifier
@@ -147,11 +154,9 @@ fun ScanPad(thumb: Thumb, held: Held?, on: Boolean, tick: Boolean, state: State,
     }
 }
 
-/** What the pad says: what it would do now, and what lifting the thumb would. */
+/** What the held pad sees and what lifting would do, said above the pad: the thumb covers what is on it. */
 @Composable
-private fun padWords(held: Held?, on: Boolean, tick: Boolean, state: State): Pair<String, String> {
-    if (on) return stringResource(R.string.pad_on) to stringResource(R.string.pad_on_hint)
-    if (held == null) return stringResource(R.string.pad_rest) to stringResource(R.string.pad_rest_hint)
+fun Seen(held: Held, tick: Boolean, state: State, modifier: Modifier = Modifier) {
     val name = held.code?.let { state.nameFor(it) }
     val entry = held.code?.let { state.codes[it] }?.let { item -> state.entries.firstOrNull { it.item == item } }
     val title = when {
@@ -168,7 +173,10 @@ private fun padWords(held: Held?, on: Boolean, tick: Boolean, state: State): Pai
         entry != null -> R.string.pad_already_on_list
         else -> R.string.pad_lift_to_add
     }
-    return title to stringResource(hint)
+    Column(modifier.semantics(mergeDescendants = true) {}.testTag(Tags.SCAN_SEEN)) {
+        Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(hint), style = MaterialTheme.typography.bodyLarge)
+    }
 }
 
 /**
